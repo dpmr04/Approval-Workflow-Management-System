@@ -21,7 +21,7 @@ function Login() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        "https://approval-workflow-management-system-owtv.onrender.com/api/auth/login",
         { email, password }
       );
 

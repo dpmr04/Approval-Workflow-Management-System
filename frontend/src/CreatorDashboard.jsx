@@ -32,7 +32,7 @@ function CreatorDashboard() {
 
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/requests/my",
+        "https://approval-workflow-management-system-owtv.onrender.com/api/requests/my",
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -65,7 +65,7 @@ function CreatorDashboard() {
 
     try {
       await axios.post(
-        "http://localhost:5000/api/requests",
+        "https://approval-workflow-management-system-owtv.onrender.com/api/requests",
         { title, description },
         {
           headers: {

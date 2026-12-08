@@ -26,7 +26,7 @@ function ApproverDashboard() {
     setLoading(true);
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/requests/pending",
+        "https://approval-workflow-management-system-owtv.onrender.com/api/requests/pending",
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -51,7 +51,7 @@ function ApproverDashboard() {
   const updateStatus = async (requestId, status) => {
     try {
       await axios.patch(
-        `http://localhost:5000/api/requests/${requestId}/status`,
+        `https://approval-workflow-management-system-owtv.onrender.com/api/requests/${requestId}/status`,
         { status },
         {
           headers: {

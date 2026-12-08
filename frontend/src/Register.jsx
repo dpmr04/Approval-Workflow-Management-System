@@ -31,7 +31,7 @@ function Register() {
 
     try {
       await axios.post(
-        "http://localhost:5000/api/auth/register",
+        "https://approval-workflow-management-system-owtv.onrender.com/api/auth/register",
         { name, email, password, role }
       );
 
