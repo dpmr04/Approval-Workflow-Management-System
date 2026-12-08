@@ -1,80 +1,163 @@
 
 import { useState } from "react";
 import axios from "axios";
+import {
+  ShieldCheck,
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  UserRoundPlus
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import "./Login.css";
 
 function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("CREATOR");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
     try {
-      const response = await axios.post(
+      await axios.post(
         "http://localhost:5000/api/auth/register",
         { name, email, password, role }
       );
 
-      setMessage(response.data.message || "Registration successful!");
+      setMessage("Registration successful! Please login.");
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+
     } catch (error) {
       setMessage(
-        error.response?.data?.message || "Registration failed"
+        error.response?.data?.message || "Registration failed."
       );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div>
-      <h2>Register</h2>
+    <div className="login-page">
+      <div className="login-brand">
+        <div className="brand-logo">
+          <ShieldCheck size={30} />
+        </div>
 
-      <form onSubmit={handleRegister}>
-        <input
-          type="text"
-          placeholder="Enter name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
+        <h1>ApprovalFlow</h1>
+        <p>Smarter approvals. Better workflow.</p>
 
-        <br /><br />
+        <div className="brand-message">
+          <h2>Join your approval workspace.</h2>
+          <p>
+            Create an account to submit requests,
+            manage approvals and track progress.
+          </p>
+        </div>
 
-        <input
-          type="email"
-          placeholder="Enter email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <span className="brand-footer">
+          Approval Workflow Management System
+        </span>
+      </div>
 
-        <br /><br />
+      <div className="login-content">
+        <div className="login-card">
+          <span className="welcome-label">GET STARTED</span>
 
-        <input
-          type="password"
-          placeholder="Enter password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <h2>Create your account</h2>
 
-        <br /><br />
+          <p className="login-subtitle">
+            Enter your details to join the workspace.
+          </p>
 
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-        >
-          <option value="CREATOR">Creator</option>
-          <option value="APPROVER">Approver</option>
-        </select>
+          <form onSubmit={handleRegister}>
+            <label>Full Name</label>
+            <div className="login-input">
+              <User size={19} />
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
 
-        <br /><br />
+            <label>Email Address</label>
+            <div className="login-input">
+              <Mail size={19} />
+              <input
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
 
-        <button type="submit">Register</button>
-      </form>
+            <label>Password</label>
+            <div className="login-input">
+              <Lock size={19} />
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Create a password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
 
-      <p>{message}</p>
+            <label>Account Role</label>
+            <div className="login-input">
+              <UserRoundPlus size={19} />
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                style={{
+                  width: "100%",
+                  border: "none",
+                  outline: "none",
+                  background: "transparent",
+                  color: "#263653"
+                }}
+              >
+                <option value="CREATOR">Creator</option>
+                <option value="APPROVER">Approver</option>
+              </select>
+            </div>
+
+            {message && <p className="login-error">{message}</p>}
+
+            <button className="login-button" disabled={loading}>
+              {loading ? "Creating account..." : "Create Account"}
+            </button>
+          </form>
+
+          <p className="register-link">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

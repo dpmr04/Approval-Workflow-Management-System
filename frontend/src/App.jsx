@@ -1,21 +1,31 @@
 
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./Login";
+import Register from "./Register";
+import CreatorDashboard from "./CreatorDashboard";
+import ApproverDashboard from "./ApproverDashboard";
 
 function App() {
   return (
     <BrowserRouter>
-      <div>
-        <h1>Approval Workflow Management System</h1>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" />} />
 
-        <nav>
-          <Link to="/login">Login</Link>
-        </nav>
+        <Route path="/login" element={<Login />} />
 
-        <Routes>
-          <Route path="/login" element={<Login />} />
-        </Routes>
-      </div>
+        <Route path="/register" element={<Register />} />
+
+        <Route
+          path="/creator-dashboard"
+          element={<CreatorDashboard />}
+        />
+
+        <Route
+          path="/approver-dashboard"
+          element={<ApproverDashboard />}
+        />
+      </Routes>
     </BrowserRouter>
   );
 }
