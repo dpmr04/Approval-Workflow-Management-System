@@ -19,12 +19,34 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-
     role: {
-        type: String,
-        enum: ["CREATOR", "APPROVER"],
-        required: true
-    }
+    type: String,
+    enum: ["CREATOR", "APPROVER"],
+    required: true
+},
+
+
+resetOtpHash: {
+    type: String,
+    default: null
+},
+
+resetOtpExpires: {
+    type: Date,
+    default: null
+},
+
+resetOtpAttempts: {
+    type: Number,
+    default: 0
+},
+
+resetOtpLastSent: {
+    type: Date,
+    default: null
+}
+       
+   
 
 }, { timestamps: true });
 

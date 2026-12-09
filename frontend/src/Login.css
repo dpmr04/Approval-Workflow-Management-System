@@ -213,3 +213,23 @@
     padding: 28px;
   }
 }
+/* Forgot Password Link */
+.forgot-password-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  margin-bottom: 18px;
+}
+
+.forgot-password-link a {
+  color: #263f70;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-link a:hover {
+  color: #4169a8;
+  text-decoration: underline;
+}

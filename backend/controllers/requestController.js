@@ -123,3 +123,96 @@ exports.updateRequestStatus = async (req, res) => {
         });
     }
 };
+
+// RESET PASSWORD - VERIFY OTP AND UPDATE PASSWORD
+exports.resetPassword = async (req, res) => {
+    try {
+        const { email, otp, newPassword } = req.body || {};
+
+        if (!email || !otp || !newPassword) {
+            return res.status(400).json({
+                message: "Email, OTP and new password are required"
+            });
+        }
+
+        if (!/^\d{6}$/.test(otp)) {
+            return res.status(400).json({
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                message: "Password must be at least 8 characters"
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user || !user.resetOtpHash || !user.resetOtpExpires) {
+            return res.status(400).json({
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        if (user.resetOtpExpires.getTime() < Date.now()) {
+            user.resetOtpHash = null;
+            user.resetOtpExpires = null;
+            user.resetOtpAttempts = 0;
+            await user.save();
+
+            return res.status(400).json({
+                message: "OTP has expired. Request a new one."
+            });
+        }
+
+        if (user.resetOtpAttempts >= 5) {
+            user.resetOtpHash = null;
+            user.resetOtpExpires = null;
+            user.resetOtpAttempts = 0;
+            await user.save();
+
+            return res.status(400).json({
+                message: "Too many attempts. Request a new OTP."
+            });
+        }
+
+        const enteredOtpHash = crypto
+            .createHash("sha256")
+            .update(otp)
+            .digest("hex");
+
+        if (enteredOtpHash !== user.resetOtpHash) {
+            user.resetOtpAttempts += 1;
+            await user.save();
+
+            return res.status(400).json({
+                message: "Invalid or expired OTP"
+            });
+        }
+
+        // Hash the new password
+        user.password = await bcrypt.hash(newPassword, 10);
+
+        // Clear OTP information
+        user.resetOtpHash = null;
+        user.resetOtpExpires = null;
+        user.resetOtpAttempts = 0;
+        user.resetOtpLastSent = null;
+
+        await user.save();
+
+        return res.status(200).json({
+            message: "Password reset successful. Please log in."
+        });
+
+    } catch (error) {
+        console.error("Reset Password Error:", error.message);
+
+        return res.status(500).json({
+            message: "Password reset failed."
+        });
+    }
+};
