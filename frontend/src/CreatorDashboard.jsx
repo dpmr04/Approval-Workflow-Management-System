@@ -15,6 +15,7 @@ import {
   Send
 } from "lucide-react";
 import "./CreatorDashboard.css";
+  const API_URL = import.meta.env.VITE_API_URL;
 
 function CreatorDashboard() {
   const [title, setTitle] = useState("");
@@ -32,7 +33,7 @@ function CreatorDashboard() {
 
     try {
       const response = await axios.get(
-        "https://approval-workflow-management-system-owtv.onrender.com/api/requests/my",
+        `${import.meta.env.VITE_API_URL}/api/requests/my`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -65,7 +66,7 @@ function CreatorDashboard() {
 
     try {
       await axios.post(
-        "https://approval-workflow-management-system-owtv.onrender.com/api/requests",
+        `${API_URL}/api/requests`,
         { title, description },
         {
           headers: {
@@ -79,9 +80,13 @@ function CreatorDashboard() {
       setDescription("");
       await fetchRequests();
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Request creation failed."
-      );
+      console.log("Fetch Requests Error:", error.response?.data || error.message);
+
+  setMessage(
+    error.response?.data?.message ||
+    `Request failed: ${error.response?.status || error.message}`
+  );
+
     } finally {
       setSubmitting(false);
     }

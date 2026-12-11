@@ -5,8 +5,7 @@ import { ShieldCheck, Mail, Lock, KeyRound, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
-const API_URL = "https://approval-workflow-management-system-owtv.onrender.com/api/auth";
-
+const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");

@@ -4,7 +4,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
-
+const seedApprover = require("./config/seedApprover");
 const authRoutes = require("./routes/authRoutes");
 const requestRoutes = require("./routes/requestRoutes.js");
 
@@ -24,6 +24,7 @@ app.get("/", (req, res) => {
 const startServer = async () => {
     try {
         await connectDB();
+        await seedApprover();
 
         const PORT = process.env.PORT || 5000;
 

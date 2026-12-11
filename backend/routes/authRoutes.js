@@ -1,16 +1,27 @@
+
 const express = require("express");
 const router = express.Router();
 
 const authController = require("../controllers/authController");
+const authMiddleware = require("../middleware/authMiddleware.js");
 
-// Registration route
+// CREATOR / APPROVER registration
 router.post("/register", authController.register);
 
-// Login route
+// CREATOR / APPROVER login
 router.post("/login", authController.login);
 
-// Forgot Password route
+// Forgot Password - Send OTP
 router.post("/forgot-password", authController.forgotPassword);
-// Reset Password route
+
+// Reset Password - Verify OTP
 router.post("/reset-password", authController.resetPassword);
+
+// Change Password - Logged-in users only
+router.put(
+    "/change-password",
+    authMiddleware,
+    authController.changePassword
+);
+
 module.exports = router;

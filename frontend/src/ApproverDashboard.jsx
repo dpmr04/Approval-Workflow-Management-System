@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
-
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 function ApproverDashboard() {
   const [requests, setRequests] = useState([]);
   const [message, setMessage] = useState("");
@@ -26,7 +26,7 @@ function ApproverDashboard() {
     setLoading(true);
     try {
       const response = await axios.get(
-        "https://approval-workflow-management-system-owtv.onrender.com/api/requests/pending",
+        `${API_URL}/api/requests/pending`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -51,7 +51,7 @@ function ApproverDashboard() {
   const updateStatus = async (requestId, status) => {
     try {
       await axios.patch(
-        `https://approval-workflow-management-system-owtv.onrender.com/api/requests/${requestId}/status`,
+        `${API_URL}/api/requests/${requestId}/status`,
         { status },
         {
           headers: {
@@ -90,9 +90,17 @@ function ApproverDashboard() {
           Dashboard
         </div>
 
-        <div className="sidebar-link">
-          <ClipboardList size={19} />
-          Pending Requests
+        <div className="sidebar-link"
+  onClick={() =>
+    document.getElementById("pending-requests")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    })
+  }
+  style={{ cursor: "pointer" }}
+>
+  <ClipboardList size={19} />
+  Pending Requests
         </div>
 
         <button className="sidebar-logout" onClick={handleLogout}>
@@ -124,7 +132,7 @@ function ApproverDashboard() {
 
         {message && <p className="dashboard-message">{message}</p>}
 
-        <section className="requests-section">
+        <section className="requests-section" id="pending-requests">
           <div className="section-heading">
             <div>
               <h2>Pending Approvals</h2>

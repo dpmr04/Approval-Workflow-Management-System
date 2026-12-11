@@ -233,3 +233,11 @@
   color: #4169a8;
   text-decoration: underline;
 }
+.password-toggle {
+  display: block;
+  margin: 10px auto 0;
+  text-align: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
