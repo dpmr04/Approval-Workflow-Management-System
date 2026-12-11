@@ -137,33 +137,62 @@ exports.forgotPassword = async (req, res) => {
     try {
         const { email } = req.body || {};
 
-        if (!email) {
+        if (!email || typeof email !== "string") {
             return res.status(400).json({
-                message: "Email is required"
+                message: "Valid email is required"
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
+        console.log(
+            "[FORGOT PASSWORD] Request received for:",
+            normalizedEmail
+        );
+
+        // Find account
         const user = await User.findOne({
-            email: email.trim().toLowerCase()
+            email: normalizedEmail
         });
 
+        console.log(
+            "[FORGOT PASSWORD] User found:",
+            Boolean(user)
+        );
+
         if (!user) {
+            console.log(
+                "[FORGOT PASSWORD] No matching account found."
+            );
+
             return res.status(200).json({
                 message: "If the account exists, an OTP will be sent."
             });
         }
 
+        console.log(
+            "[FORGOT PASSWORD] User role:",
+            user.role
+        );
+
+        // Resend cooldown: 60 seconds
         if (
             user.resetOtpLastSent &&
             Date.now() - user.resetOtpLastSent.getTime() < 60000
         ) {
+            console.log(
+                "[FORGOT PASSWORD] OTP cooldown active."
+            );
+
             return res.status(429).json({
                 message: "Please wait before requesting another OTP."
             });
         }
 
+        // Generate six-digit OTP
         const otp = crypto.randomInt(100000, 1000000).toString();
 
+        // Store only hashed OTP
         user.resetOtpHash = crypto
             .createHash("sha256")
             .update(otp)
@@ -176,9 +205,25 @@ exports.forgotPassword = async (req, res) => {
         user.resetOtpAttempts = 0;
         user.resetOtpLastSent = new Date();
 
+        // Save OTP details in MongoDB
         await user.save();
 
+        console.log(
+            "[FORGOT PASSWORD] OTP saved successfully for user:",
+            user._id.toString()
+        );
+
         try {
+            if (!process.env.OTP_RECEIVER_EMAIL) {
+                throw new Error(
+                    "OTP_RECEIVER_EMAIL environment variable is missing"
+                );
+            }
+
+            console.log(
+                "[FORGOT PASSWORD] Sending email through Resend."
+            );
+
             const { data, error } = await transporter.emails.send({
                 from: "ApprovalFlow <onboarding@resend.dev>",
                 to: process.env.OTP_RECEIVER_EMAIL,
@@ -191,9 +236,24 @@ exports.forgotPassword = async (req, res) => {
                 throw new Error(error.message);
             }
 
-            console.log("OTP email sent successfully:", data.id);
+            if (!data || !data.id) {
+                throw new Error(
+                    "Resend did not return an email ID."
+                );
+            }
+
+            console.log(
+                "[FORGOT PASSWORD] OTP email accepted by Resend. Email ID:",
+                data.id
+            );
 
         } catch (emailError) {
+            console.error(
+                "[FORGOT PASSWORD] Email sending failed:",
+                emailError.message
+            );
+
+            // Clear OTP if email sending fails
             user.resetOtpHash = null;
             user.resetOtpExpires = null;
             user.resetOtpAttempts = 0;
@@ -209,7 +269,10 @@ exports.forgotPassword = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Forgot Password Error:", error.message);
+        console.error(
+            "[FORGOT PASSWORD] ERROR:",
+            error.message
+        );
 
         return res.status(500).json({
             message: "Unable to send OTP. Please try again later."
@@ -256,6 +319,7 @@ exports.resetPassword = async (req, res) => {
             user.resetOtpExpires = null;
             user.resetOtpAttempts = 0;
             user.resetOtpLastSent = null;
+
             await user.save();
 
             return res.status(400).json({
@@ -268,6 +332,7 @@ exports.resetPassword = async (req, res) => {
             user.resetOtpExpires = null;
             user.resetOtpAttempts = 0;
             user.resetOtpLastSent = null;
+
             await user.save();
 
             return res.status(400).json({
