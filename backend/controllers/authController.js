@@ -149,6 +149,10 @@ exports.forgotPassword = async (req, res) => {
             "[FORGOT PASSWORD] Request received for:",
             normalizedEmail
         );
+        const mongoose = require("mongoose");
+        console.log("DATABASE:", mongoose.connection.name);
+        console.log("COLLECTION:", User.collection.name);
+        console.log("EMAIL SEARCH:", JSON.stringify(normalizedEmail));
 
         // Find account
         const user = await User.findOne({
@@ -303,6 +307,7 @@ exports.resetPassword = async (req, res) => {
                 message: "Password must be at least 8 characters"
             });
         }
+        
 
         const user = await User.findOne({
             email: email.trim().toLowerCase()
